@@ -20,6 +20,8 @@ use Tools;
 
 final class SimPayPaymentRequestBuilder
 {
+    private const CITY_MAX_LENGTH = 32;
+
     private Context $context;
 
     private TranslatorComponent $translator;
@@ -116,6 +118,35 @@ final class SimPayPaymentRequestBuilder
     }
 
     /**
+     * @param array<string, mixed> $payload
+     *
+     * @return list<string>
+     */
+    public function getCityErrors(array $payload): array
+    {
+        $errors = [];
+        $parameters = ['%limit%' => (string) self::CITY_MAX_LENGTH];
+
+        if (mb_strlen($payload['billing']['city'] ?? '', 'UTF-8') > self::CITY_MAX_LENGTH) {
+            $errors[] = $this->translator->trans(
+                'The billing city must contain no more than %limit% characters. Edit the billing address and try again.',
+                $parameters,
+                'Modules.Simpay.Shop'
+            );
+        }
+
+        if (mb_strlen($payload['shipping']['city'] ?? '', 'UTF-8') > self::CITY_MAX_LENGTH) {
+            $errors[] = $this->translator->trans(
+                'The delivery city must contain no more than %limit% characters. Edit the delivery address and try again.',
+                $parameters,
+                'Modules.Simpay.Shop'
+            );
+        }
+
+        return $errors;
+    }
+
+    /**
      * Append billing and shipping data to payload (if available).
      *
      * @param array<string, mixed> $payload
@@ -196,7 +227,7 @@ final class SimPayPaymentRequestBuilder
             'surname' => mb_substr((string) $address->lastname, 0, 64),
             'street' => mb_substr((string) $address->address1, 0, 64),
             'building' => mb_substr((string) $address->address2, 0, 16),
-            'city' => mb_substr((string) $address->city, 0, 64),
+            'city' => (string) $address->city,
             'postalCode' => mb_substr((string) $address->postcode, 0, 64),
             'country' => (string) $country->iso_code,
             'company' => mb_substr((string) $address->company, 0, 64),

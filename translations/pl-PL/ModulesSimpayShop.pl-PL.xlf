@@ -2,6 +2,14 @@
 <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
   <file original="admin024kshlwkyxogluqvpr" source-language="pl-PL" target-language="pl-PL" datatype="plaintext">
     <body>
+      <trans-unit id="663910c91b9e35b29664b00175c7976d">
+        <source>The billing city must contain no more than %limit% characters. Edit the billing address and try again.</source>
+        <target>Miejscowość w adresie do faktury może mieć maksymalnie %limit% znaki. Popraw adres do faktury i spróbuj ponownie.</target>
+      </trans-unit>
+      <trans-unit id="7c886aa98965260469a070ce7d44ad34">
+        <source>The delivery city must contain no more than %limit% characters. Edit the delivery address and try again.</source>
+        <target>Miejscowość w adresie dostawy może mieć maksymalnie %limit% znaki. Popraw adres dostawy i spróbuj ponownie.</target>
+      </trans-unit>
       <trans-unit id="a6b0eb0cf7af701790265d8685db4ebd">
         <source>We could not initialize the payment. Please try again or contact the shop.</source>
         <target>Nie udało się zainicjować płatności. Spróbuj ponownie lub skontaktuj się ze sklepem.</target>

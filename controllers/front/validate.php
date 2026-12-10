@@ -81,6 +81,13 @@ final class SimpayValidateModuleFrontController extends ModuleFrontController
         $retryAmount = $this->retryOrder ? (float) $this->retryOrder->total_paid_tax_incl : null;
         $payload = $builder->build($cart, $customer->secure_key, $method ?: null, $builderOrderId, $retryAmount);
 
+        $cityErrors = $builder->getCityErrors($payload);
+        if ($cityErrors !== []) {
+            $this->errors = array_merge($this->errors, $cityErrors);
+            $this->redirectToPaymentWithNotifications();
+            return;
+        }
+
         try {
             $json = $simpay->client()->createTransaction($payload);
         } catch (\Throwable $e) {
@@ -99,12 +106,7 @@ final class SimpayValidateModuleFrontController extends ModuleFrontController
                 'Modules.Simpay.Shop'
             );
 
-            Tools::redirect($this->context->link->getPageLink(
-                'order',
-                true,
-                null,
-                ['step' => 3],
-            ));
+            $this->redirectToPaymentWithNotifications();
             return;
         }
 
@@ -206,6 +208,16 @@ final class SimpayValidateModuleFrontController extends ModuleFrontController
         }
 
         return false;
+    }
+
+    private function redirectToPaymentWithNotifications(): void
+    {
+        $this->redirectWithNotifications($this->context->link->getPageLink(
+            'order',
+            true,
+            null,
+            ['step' => 3],
+        ));
     }
 
     private function redirectToOrder(): void

@@ -72,6 +72,12 @@ final class SimpayBlikModuleFrontController extends ModuleFrontController
         /** @var SimPayPaymentRequestBuilder $builder */
         $builder = $this->module->getService(SimPayPaymentRequestBuilder::class);
         $payload = $builder->build($cart, (string) $customer->secure_key, 'blik-level0', $existingOrderId ?: null);
+
+        $cityErrors = $builder->getCityErrors($payload);
+        if ($cityErrors !== []) {
+            return $this->respondError(implode(' ', $cityErrors), 'INVALID_ADDRESS_CITY');
+        }
+
         /** @var SimPaySDK $simpay */
         $simpay = $this->module->getService(SimPaySDK::class);
 
@@ -313,6 +319,12 @@ final class SimpayBlikModuleFrontController extends ModuleFrontController
         /** @var SimPayPaymentRequestBuilder $builder */
         $builder = $this->module->getService(SimPayPaymentRequestBuilder::class);
         $payload = $builder->build($cart, (string) $customer->secure_key, 'blik-level0', $existingOrderId ?: null);
+
+        $cityErrors = $builder->getCityErrors($payload);
+        if ($cityErrors !== []) {
+            $this->respondError(implode(' ', $cityErrors), 'INVALID_ADDRESS_CITY');
+            return;
+        }
 
         /** @var SimPaySDK $simpay */
         $simpay = $this->module->getService(SimPaySDK::class);
